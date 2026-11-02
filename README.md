@@ -1,13 +1,27 @@
 # 2048
 
-A faithful, portable, offline build of Gabriele Cirulli's 2048. No build step, no
-dependencies, no network calls, nothing stored except `localStorage` on your own device.
+A portable, offline-capable implementation of Gabriele Cirulli's 2048, with a
+browser UI and a reusable JavaScript rules engine. No build step or third-party
+dependencies are required.
 
 ## Play
 
 - Double-click `index.html`, or run `node serve.js` and open http://localhost:5173.
 - Arrow keys, WASD, or swipe. `Z` undoes a move. Score and best score persist across reloads.
-- Share the folder (or just `index.html` + `engine.js`) and it runs anywhere.
+- Share the whole folder for the full app, or `index.html` + `engine.js` for the core game.
+- A modern browser is required. Node.js is needed only for the optional local server and rule tests.
+
+### Offline use and saved data
+
+Opening `index.html` directly runs the game without a server. When served from a
+browser-supported service-worker origin, `sw.js` caches the app assets locally
+and refreshes same-origin resources in the background when a connection is
+available. Keep `manifest.json`, `sw.js`, and `icons/` with the app for this mode.
+
+The in-progress game and best score are stored in this browser's `localStorage`;
+the service worker also uses browser Cache Storage. Undo history is kept only
+for the current page session. Clearing site data removes saved progress, scores,
+and cached assets. There is no account, backend, or analytics integration.
 
 ## Rules (verified against the original source)
 
@@ -36,7 +50,7 @@ node test.js
 ```js
 const Game = require('./engine.js');
 const game = new Game({ seed: 42 });          // seed is optional; omit for Math.random
-while (!game.isTerminal()) {
+while (!game.over) {
   if (game.won) game.continueAfterWin();       // play past 2048
   const s = game.getState();                   // { grid, score, moves, maxTile, legalMoves, won, over, terminal }
   const dir = s.legalMoves[0];                 // your policy goes here: 'up' | 'right' | 'down' | 'left'
@@ -59,3 +73,5 @@ plays a move with animation, so an agent can drive the visible page too
 - `engine.js` – rules engine, UMD (browser + Node)
 - `test.js` – 21 rule-conformance tests
 - `serve.js` – optional zero-dependency static server for local testing
+- `manifest.json`, `sw.js`, `icons/` – installable-app metadata and offline asset cache
+- [`docs/MECHANICS.md`](docs/MECHANICS.md) – detailed mechanics and implementation reference
