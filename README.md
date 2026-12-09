@@ -23,6 +23,13 @@ the service worker also uses browser Cache Storage. Undo history is kept only
 for the current page session. Clearing site data removes saved progress, scores,
 and cached assets. There is no account, backend, or analytics integration.
 
+## Choose the right smoke check
+
+- **Game rules only:** from the repo root, run `node test.js`. This validates engine behavior, not the browser.
+- **Browser controls:** open `index.html`, make a move, undo with `Z`, and check the score and board. For a repeatable save test, serve the folder and use the same browser profile and origin.
+- **Offline cache:** run `node serve.js`, open the printed localhost URL once online, then verify that the service worker is active before testing a reload offline. Opening the HTML file directly does not test the service worker.
+- Stop the local server with Ctrl+C when finished. Keep any existing game intact by testing in a disposable browser profile.
+
 ## Rules (verified against the original source)
 
 | Rule | Value |
